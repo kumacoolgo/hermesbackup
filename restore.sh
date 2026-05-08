@@ -1,16 +1,26 @@
 #!/bin/bash
-# Restore Hermes Agent from backup
+# Restore Hermes Agent skills from backup
 set -e
 
-BACKUP_URL="https://github.com/kumacoolgo/hermesbackup/raw/main/hermes-agent-backup.tar.gz"
-DEST="${HOME}/hermes-agent"
+BACKUP_URL="https://github.com/kumacoolgo/hermesbackup/raw/main/hermes-skills-backup.tar.gz"
+SKILLS_DIR="${HOME}/.hermes/skills"
 
-echo "Downloading backup..."
-curl -L -o /tmp/hermes-agent-backup.tar.gz "$BACKUP_URL"
+echo "Downloading skills backup..."
+curl -L -o /tmp/hermes-skills-backup.tar.gz "$BACKUP_URL"
 
-echo "Extracting to ${DEST}..."
-mkdir -p "$(dirname "$DEST")"
-tar -xzf /tmp/hermes-agent-backup.tar.gz -C "$(dirname "$DEST")"
+echo "Extracting to ${SKILLS_DIR}..."
+mkdir -p "$SKILLS_DIR"
+tar -xzf /tmp/hermes-skills-backup.tar.gz -C /tmp
 
-echo "Done! Your hermes-agent is at: ${DEST}"
-echo "To run: cd ${DEST} && hermes"
+# Extract bundled skills
+if [ -d /tmp/skills ]; then
+  cp -r /tmp/skills/* "$SKILLS_DIR/"
+fi
+
+# Extract user skills  
+if [ -d "/tmp/root/.hermes/skills" ]; then
+  cp -r /tmp/root/.hermes/skills/* "$SKILLS_DIR/"
+fi
+
+rm -rf /tmp/skills /tmp/root
+echo "Done! Skills restored to: ${SKILLS_DIR}"
